@@ -42,3 +42,9 @@ def test_expired_token_rejected(client, auth, db):
     uid = db.users.find_one({})["_id"]
     expired = create_access_token(uid, "investigator", minutes=-1)
     assert client.get("/auth/me", headers={"Authorization": f"Bearer {expired}"}).status_code == 401
+
+
+def test_login_rate_limited(client):
+    body = {"email": "nobody@example.com", "password": "wrong-password"}
+    codes = [client.post("/auth/login", json=body).status_code for _ in range(12)]
+    assert codes[:10] == [401] * 10 and codes[10:] == [429, 429]

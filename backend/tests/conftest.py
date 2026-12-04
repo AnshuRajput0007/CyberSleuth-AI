@@ -13,6 +13,13 @@ from app.database import get_db
 from app.database.indexes import ensure_indexes
 
 
+@pytest.fixture(autouse=True)
+def _reset_ratelimit():
+    from app.utils import ratelimit
+    ratelimit.reset()
+    yield
+
+
 @pytest.fixture
 def db():
     d = mongomock.MongoClient().db
