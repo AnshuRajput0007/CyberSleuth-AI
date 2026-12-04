@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +14,29 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     cors_origins: str = "http://localhost:5173"
     max_upload_mb: int = 25
+    upload_dir: str = "uploads"
+    reports_dir: str = "reports"
+    model_dir: str = "../ml/models"
+
+    @property
+    def base_dir(self) -> Path:
+        return Path(__file__).resolve().parents[2]
+
+    def _resolve(self, p: str) -> Path:
+        path = Path(p)
+        return (path if path.is_absolute() else self.base_dir / path).resolve()
+
+    @property
+    def upload_path(self) -> Path:
+        d = self._resolve(self.upload_dir); d.mkdir(parents=True, exist_ok=True); return d
+
+    @property
+    def reports_path(self) -> Path:
+        d = self._resolve(self.reports_dir); d.mkdir(parents=True, exist_ok=True); return d
+
+    @property
+    def model_path(self) -> Path:
+        return self._resolve(self.model_dir)
 
     @property
     def cors_list(self) -> list[str]:

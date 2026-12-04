@@ -1,4 +1,9 @@
-import os
+import os, tempfile
+_tmp = tempfile.mkdtemp(prefix="cs_test_")
+os.environ["UPLOAD_DIR"] = _tmp + "/uploads"
+os.environ["REPORTS_DIR"] = _tmp + "/reports"
+os.environ["MAX_UPLOAD_MB"] = "1"
+os.environ["MODEL_DIR"] = _tmp + "/models"
 os.environ["JWT_SECRET"] = "test-secret-not-for-production-0123456789abcdef"
 import mongomock
 import pytest

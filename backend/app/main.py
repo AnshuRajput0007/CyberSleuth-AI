@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from contextlib import asynccontextmanager
 import logging
-from app.routes import health, auth, investigations
+from app.routes import health, auth, investigations, evidence, alerts, analysis, threats, timeline, reports, dashboard
 from app.database import get_db, ping
 from app.database.indexes import ensure_indexes
 from app.utils.errors import register_error_handlers
@@ -33,6 +33,9 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(investigations.router)
+    app.include_router(evidence.router)
+    for r in (alerts, analysis, threats, timeline, reports, dashboard):
+        app.include_router(r.router)
     return app
 
 
