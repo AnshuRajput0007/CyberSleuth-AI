@@ -1,13 +1,26 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
-from app.routes import health
+from contextlib import asynccontextmanager
+import logging
+from app.routes import health, auth, investigations
+from app.database import get_db, ping
+from app.database.indexes import ensure_indexes
 from app.utils.errors import register_error_handlers
+
+
+@asynccontextmanager
+async def lifespan(app):
+    if ping():
+        ensure_indexes(get_db())
+    else:
+        logging.getLogger("cybersleuth").warning("MongoDB unavailable at startup; indexes not created")
+    yield
 
 
 def create_app() -> FastAPI:
     s = get_settings()
-    app = FastAPI(title="CyberSleuth AI", version="0.1.0",
+    app = FastAPI(lifespan=lifespan, title="CyberSleuth AI", version="0.1.0",
                   description="AI-assisted cybercrime investigation platform")
     app.add_middleware(
         CORSMiddleware,
@@ -18,6 +31,8 @@ def create_app() -> FastAPI:
     )
     register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(auth.router)
+    app.include_router(investigations.router)
     return app
 
 
